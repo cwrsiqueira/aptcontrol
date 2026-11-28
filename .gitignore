@@ -33,7 +33,7 @@ dump*.sql
 *.db
 *.dump
 *.bak
-backup*/
+/backup*/
 storage/*.key
 uploads/
 public/uploads/

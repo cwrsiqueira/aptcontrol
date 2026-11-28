@@ -68,13 +68,10 @@
             </div>
         </div>
 
-        <p class="text-muted small mb-2">
-            Cada backup traz a cópia do banco e um CSV de cada tabela. As cópias ficam guardadas por 30 dias.
-            Arquivos de orçamento que estão fora do banco não entram na restauração.
-        </p>
         <p class="text-muted small mb-0">
-            A cópia do dia, às 02:00, só acontece com esta tarefa no painel da hospedagem. Troque o caminho pela pasta do projeto:
+            Cada cópia guarda os dados do sistema e fica disponível por 30 dias.
+            Arquivos de orçamento anexados não entram na restauração.
+            Uma cópia automática é feita todo dia de madrugada.
         </p>
-        <pre class="small bg-light border rounded p-2 mb-0">* * * * * cd /caminho/do/projeto && php artisan schedule:run >> /dev/null 2>&1</pre>
     </main>
 @endsection
