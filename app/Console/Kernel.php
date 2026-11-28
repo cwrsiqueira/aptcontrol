@@ -24,7 +24,8 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule)
     {
-        // $schedule->command('inspire')->hourly();
+        // Diário às 02:00. Na hospedagem: * * * * * cd /caminho/do/projeto && php artisan schedule:run >> /dev/null 2>&1
+        $schedule->command('backup:database automatico')->dailyAt('02:00')->withoutOverlapping();
     }
 
     /**

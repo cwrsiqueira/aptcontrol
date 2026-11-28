@@ -148,6 +148,14 @@
                                     Log do Sistema
                                 </a>
                             </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link @if (Request::is(['backups', 'backups/*'])) active @endif"
+                                    href="{{ route('backups.index') }}">
+                                    <span data-feather="download"></span>
+                                    Backup
+                                </a>
+                            </li>
                         @endif
                         <hr>
 

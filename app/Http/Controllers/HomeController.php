@@ -14,6 +14,7 @@ class HomeController extends Controller
             'version'    => 'v1.0.11',
             'updated_at' => Carbon::now()->format('d/m/Y'),
             'updates'    => [
+                'Em Configurações, o administrador pode guardar uma cópia do sistema, baixar essa cópia e voltar o sistema para uma cópia anterior. Uma cópia fica programada para todo dia.',
                 'O cadastro aberto pela internet foi desligado. Novos usuários só entram pelo controle interno de permissões.',
                 'Dá para excluir um produto mesmo quando ele já entrou em pedidos: ele some da lista, mas o histórico dos pedidos continua intacto.',
                 'Não há entrega no sábado nem no domingo. O sistema pula esses dias no cálculo e no agendamento.',

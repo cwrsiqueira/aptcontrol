@@ -135,6 +135,15 @@ Route::middleware('auth')->group(function () {
     Route::get('logs', 'LogController@index')->name('logs.index');
     Route::get('log', 'LogController@index')->name('logs'); // alias antigo
 
+    Route::get('backups', 'BackupController@index')->name('backups.index');
+    Route::post('backups', 'BackupController@store')->name('backups.store');
+    Route::get('backups/{backup}/download', 'BackupController@download')
+        ->where('backup', 'backup-\d{4}-\d{2}-\d{2}_\d{6}-(automatico|manual)\.zip')
+        ->name('backups.download');
+    Route::post('backups/{backup}/restore', 'BackupController@restore')
+        ->where('backup', 'backup-\d{4}-\d{2}-\d{2}_\d{6}-(automatico|manual)\.zip')
+        ->name('backups.restore');
+
     /*
     |--------------------------------------------------------------------------
     | Rotas já existentes (mantidas)
