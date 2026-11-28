@@ -12,10 +12,17 @@ class DatabaseBackup
 {
     public const RETENTION_DAYS = 30;
 
-    public function create(string $origin): string
+    /**
+     * @return string|null Nome do ZIP criado, ou null se o automático do dia já existir
+     */
+    public function create(string $origin): ?string
     {
         $origin = $this->origin($origin);
         $this->assertSqliteFile();
+
+        if ($origin === 'automatico' && $this->hasAutomaticBackupForDate(now()->toDateString())) {
+            return null;
+        }
 
         $directory = $this->directory();
         $temp = $directory.'/tmp-'.bin2hex(random_bytes(4));
@@ -126,6 +133,23 @@ class DatabaseBackup
                 unlink($path);
             }
         }
+    }
+
+    public function hasAutomaticBackupForDate(string $date): bool
+    {
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
+            return false;
+        }
+
+        $prefix = 'backup-'.$date.'_';
+
+        foreach (scandir($this->directory()) ?: [] as $name) {
+            if (str_starts_with($name, $prefix) && str_ends_with($name, '-automatico.zip')) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function origin(string $origin): string

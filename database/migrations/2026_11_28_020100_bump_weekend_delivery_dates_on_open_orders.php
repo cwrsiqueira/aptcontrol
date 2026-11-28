@@ -81,10 +81,6 @@ return new class extends Migration
 
     private function dateOnly(mixed $value): ?string
     {
-        if ($value === null || $value === '') {
-            return null;
-        }
-
-        return date('Y-m-d', strtotime((string) $value . ' 12:00:00'));
+        return Helper::dateOnly($value);
     }
 };

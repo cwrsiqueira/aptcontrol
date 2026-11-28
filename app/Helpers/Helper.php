@@ -34,6 +34,31 @@ class Helper
         return $user_permissions;
     }
 
+    /**
+     * Extrai Y-m-d de string date/datetime sem concatenar hora
+     * (evita strtotime inválido → 1970-01-01).
+     */
+    public static function dateOnly(mixed $value): ?string
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+
+        if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})/', (string) $value, $matches)) {
+            return null;
+        }
+
+        $year = (int) $matches[1];
+        $month = (int) $matches[2];
+        $day = (int) $matches[3];
+
+        if ($year < 2000 || !checkdate($month, $day, $year)) {
+            return null;
+        }
+
+        return sprintf('%04d-%02d-%02d', $year, $month, $day);
+    }
+
     /** Sábado (6) e domingo (0) não são dias de entrega. */
     public static function isNonDeliveryDay(string $date): bool
     {

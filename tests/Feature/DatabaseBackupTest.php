@@ -68,4 +68,29 @@ class DatabaseBackupTest extends TestCase
         $this->assertNotEmpty($safety);
         $this->assertFileDoesNotExist(storage_path('framework/down'));
     }
+
+    public function test_automatic_backup_skips_when_one_already_exists_for_today(): void
+    {
+        $this->database = storage_path('framework/testing-backup-'.uniqid().'.sqlite');
+        $pdo = new \PDO('sqlite:'.$this->database);
+        $pdo->exec('CREATE TABLE sample (id INTEGER PRIMARY KEY, name TEXT)');
+        $pdo->exec("INSERT INTO sample (name) VALUES ('Ok')");
+        unset($pdo);
+
+        config(['database.connections.sqlite.database' => $this->database]);
+        DB::purge('sqlite');
+        DB::reconnect('sqlite');
+
+        $backups = app(DatabaseBackup::class);
+        $first = $backups->create('automatico');
+        $this->assertNotNull($first);
+        $this->created[] = storage_path('app/backups/'.$first);
+
+        $second = $backups->create('automatico');
+        $this->assertNull($second);
+
+        $manual = $backups->create('manual');
+        $this->assertNotNull($manual);
+        $this->created[] = storage_path('app/backups/'.$manual);
+    }
 }

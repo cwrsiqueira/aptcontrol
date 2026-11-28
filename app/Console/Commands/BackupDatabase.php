@@ -13,7 +13,15 @@ class BackupDatabase extends Command
 
     public function handle(DatabaseBackup $backups): int
     {
-        $filename = $backups->create((string) $this->argument('origin'));
+        $origin = (string) $this->argument('origin');
+        $filename = $backups->create($origin);
+
+        if ($filename === null) {
+            $this->info('Já existe backup automático de hoje; nada a fazer.');
+
+            return self::SUCCESS;
+        }
+
         $this->info('Backup salvo: '.$filename);
 
         return self::SUCCESS;
