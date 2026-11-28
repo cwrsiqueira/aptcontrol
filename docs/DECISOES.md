@@ -2,6 +2,18 @@
 
 Registro curto do porquê de escolhas importantes.
 
+## Recuperação das datas 1970 (2026-11-28)
+
+- **Decisão:** restaurar datas dos planos a partir do backup `database.sqlite.backup.20261128_050857`, não recalcular só a partir da 1ª fatia; corrigir `dateOnly` para não concatenar hora em datetime.
+- **Por quê:** o editor permite datas manuais; inventar a sequência apagaria o que o usuário escolheu. O bug vinha de `strtotime($valor . ' 12:00:00')` com valores `Y-m-d H:i:s`.
+- **Consequência:** comando `deliveries:repair-epoch-dates`; migration antiga não reexecuta; produção e local sem planos em 1970.
+
+## Backup diário no menu (2026-11-28)
+
+- **Decisão:** backup automático às 02:00; se já houver automático do dia, não cria outro; botão manual sempre cria; texto de cron fora da tela do usuário.
+- **Por quê:** usuário precisa de cópia baixável sem jargão de hospedagem; evitar ZIP automático duplicado no mesmo dia.
+- **Consequência:** pasta `storage/app/backups`; cron `schedule:run` na Hostinger; `.gitignore` não ignora mais `resources/views/backups`.
+
 ## Endurecimento de acesso (2026-11)
 
 - **Decisão:** desligar `/register`; tirar `confirmed_user` do `$fillable`; Dompdf ≥ 3.1.6.
