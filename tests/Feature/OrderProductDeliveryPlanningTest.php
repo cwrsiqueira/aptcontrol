@@ -76,6 +76,22 @@ class OrderProductDeliveryPlanningTest extends TestCase
         }
     }
 
+    /** Datas úteis a partir de ~2 meses, longe do chip de previsão da tela. */
+    private function farWeekdays(int $count): array
+    {
+        $date = now()->addMonths(2)->startOfDay();
+        $dates = [];
+
+        while (count($dates) < $count) {
+            if (!$date->isSaturday() && !$date->isSunday()) {
+                $dates[] = $date->toDateString();
+            }
+            $date->addDay();
+        }
+
+        return $dates;
+    }
+
     public function test_creates_one_order_item_with_equal_delivery_installments(): void
     {
         $firstDate = $this->upcomingWeekday(0);
@@ -1086,13 +1102,8 @@ class OrderProductDeliveryPlanningTest extends TestCase
     public function test_large_multi_slice_partial_delivery_hides_closed_plans_and_marks_editor(): void
     {
         $perDelivery = 7752;
-        // Datas fixas longe da previsão mínima da tela (amanhã útil), para o assert não colidir com o chip de previsão.
-        $dates = [
-            '2026-12-14',
-            '2026-12-15',
-            '2026-12-16',
-            '2026-12-17',
-        ];
+        // Datas úteis longe da previsão mínima da tela, para o assert não colidir com o chip de previsão.
+        $dates = $this->farWeekdays(4);
         $labels = array_map(fn ($date) => date('d/m/Y', strtotime($date)), $dates);
         $item = $this->plannedProduct('PED-5392', 'Tijolao multi', $perDelivery * 4, $dates, $perDelivery);
 

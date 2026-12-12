@@ -189,7 +189,24 @@ class DatabaseBackup
             return $path;
         }
 
-        return str_starts_with($path, DIRECTORY_SEPARATOR) ? $path : base_path($path);
+        // Caminho absoluto no Linux começa com /; no Windows, com C:\ ou C:/.
+        if ($this->isAbsolutePath($path)) {
+            return $path;
+        }
+
+        return base_path($path);
+    }
+
+    private function isAbsolutePath(string $path): bool
+    {
+        if (str_starts_with($path, '/') || str_starts_with($path, '\\')) {
+            return true;
+        }
+
+        return strlen($path) >= 3
+            && ctype_alpha($path[0])
+            && $path[1] === ':'
+            && ($path[2] === '\\' || $path[2] === '/');
     }
 
     private function directory(): string
