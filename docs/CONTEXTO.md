@@ -31,7 +31,7 @@ O pedido usa `order_number` (texto) como chave lógica. Em `order_products`, a c
 - **Produtos** — cadastro, lista paginada, estoque e entregas do produto (`cc_product`).
 - **Estoque** — lançamentos em `product_stocks`. O saldo atual do produto acompanha esses lançamentos.
 - **Pedidos** — capa do pedido, itens, entregas parciais e romaneio. No Detalhes, o resumo separa fatias já baixadas e ainda abertas (`planStatuses`). Na edição do item, fatias cobertas aparecem como “Já baixada” / parcial.
-- **Entregas por produto** — o que ainda falta sair, com data, zona, bairro e montagem de carga. Fatias abertas usam `PendingDeliveryRows::openPlans`. Há botão Topo ao descer a lista.
+- **Entregas por produto** — o que ainda falta sair, com data, zona, bairro e montagem de carga. Fatias abertas usam `PendingDeliveryRows::openPlans`. Há botão Topo ao descer a lista. Marcas exclusivas A (amarelo), L (verde) e P (azul, liberado para o próximo dia), com filtro por legendas.
 - **Logística** — caminhões, zonas, bairros e cargas.
 - **Clientes, categorias e vendedores.**
 - **Compras** — pedido de compra, orçamentos e anexo privado.

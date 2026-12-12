@@ -13,7 +13,7 @@ class OrderProductDeliveryPlan extends Model
         'quantity',         // Quantidade de produtos prevista nesta entrega.
         'delivery_date',    // Data prevista para realizar a entrega.
         'carga',            // Capacidades e quantidades dos paletes da entrega.
-        'checkmark',        // 0 sem marca, 1 aguardando antecipação, 2 liberada.
+        'checkmark',        // 0 sem marca, 1 aguardando antecipação, 2 liberada, 3 liberada para o próximo dia.
         'favorite_delivery', // Data fixada desta entrega.
     ];
 

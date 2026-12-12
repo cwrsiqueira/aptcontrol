@@ -1009,6 +1009,124 @@ class OrderProductDeliveryPlanningTest extends TestCase
         $this->assertSame(1, substr_count($filtered, 'btn-success p-0 px-1'));
     }
 
+    public function test_marks_only_the_selected_delivery_for_next_day(): void
+    {
+        $orderProduct = Order_product::create([
+            'order_id' => $this->order->order_number,
+            'product_id' => $this->product->id,
+            'quant' => 200,
+            'delivery_date' => $this->upcomingWeekday(0),
+        ]);
+        $orderProduct->checkmark = 0;
+        $orderProduct->save();
+        $plans = collect([
+            $orderProduct->deliveryPlans()->create([
+                'sequence' => 1,
+                'quantity' => 100,
+                'delivery_date' => $this->upcomingWeekday(0),
+            ]),
+            $orderProduct->deliveryPlans()->create([
+                'sequence' => 2,
+                'quantity' => 100,
+                'delivery_date' => $this->upcomingWeekday(1),
+            ]),
+        ]);
+
+        $this->actingAs($this->user)
+            ->postJson(route('products.marcar_produto', [
+                'order_product' => $orderProduct,
+                'action' => 'checkmark',
+                'value' => 3,
+                'delivery_plan_id' => $plans[0]->id,
+            ]))
+            ->assertOk()
+            ->assertJson(['ok' => true, 'value' => 3]);
+
+        $this->assertSame(3, (int) $plans[0]->fresh()->checkmark);
+        $this->assertSame(0, (int) $plans[1]->fresh()->checkmark);
+        $this->assertSame(0, (int) $orderProduct->fresh()->checkmark);
+    }
+
+    public function test_filters_only_the_next_day_delivery(): void
+    {
+        $orderProduct = Order_product::create([
+            'order_id' => $this->order->order_number,
+            'product_id' => $this->product->id,
+            'quant' => 200,
+            'delivery_date' => $this->upcomingWeekday(0),
+        ]);
+        $nextDay = $orderProduct->deliveryPlans()->create([
+            'sequence' => 1,
+            'quantity' => 100,
+            'delivery_date' => $this->upcomingWeekday(0),
+            'checkmark' => 3,
+        ]);
+        $waiting = $orderProduct->deliveryPlans()->create([
+            'sequence' => 2,
+            'quantity' => 100,
+            'delivery_date' => $this->upcomingWeekday(1),
+            'checkmark' => 0,
+        ]);
+
+        $filtered = $this->actingAs($this->user)
+            ->get(route('cc_product', ['id' => $this->product->id, 'por_favorito' => [3]]))
+            ->assertOk()
+            ->assertSee('P - Liberado para o', false)
+            ->getContent();
+
+        $this->assertStringContainsString('data-delivery-plan-id="' . $nextDay->id . '"', $filtered);
+        $this->assertStringNotContainsString('data-delivery-plan-id="' . $waiting->id . '"', $filtered);
+        $this->assertSame(1, substr_count($filtered, 'btn-primary p-0 px-1'));
+    }
+
+    public function test_rejects_an_unknown_checkmark_value(): void
+    {
+        $orderProduct = Order_product::create([
+            'order_id' => $this->order->order_number,
+            'product_id' => $this->product->id,
+            'quant' => 50,
+            'delivery_date' => $this->upcomingWeekday(0),
+        ]);
+        $orderProduct->checkmark = 2;
+        $orderProduct->save();
+
+        $this->actingAs($this->user)
+            ->postJson(route('products.marcar_produto', [
+                'order_product' => $orderProduct,
+                'action' => 'checkmark',
+                'value' => 4,
+            ]))
+            ->assertStatus(422)
+            ->assertJson(['ok' => false]);
+
+        $this->assertSame(2, (int) $orderProduct->fresh()->checkmark);
+    }
+
+    public function test_user_without_mark_permission_cannot_set_next_day(): void
+    {
+        $orderProduct = Order_product::create([
+            'order_id' => $this->order->order_number,
+            'product_id' => $this->product->id,
+            'quant' => 50,
+            'delivery_date' => $this->upcomingWeekday(0),
+        ]);
+        $user = $this->makeUser([
+            'name' => 'Sem marcação',
+            'email' => 'sem-marcar@example.com',
+            'confirmed_user' => 2,
+        ]);
+
+        $this->actingAs($user)
+            ->postJson(route('products.marcar_produto', [
+                'order_product' => $orderProduct,
+                'action' => 'checkmark',
+                'value' => 3,
+            ]))
+            ->assertStatus(403);
+
+        $this->assertSame(0, (int) $orderProduct->fresh()->checkmark);
+    }
+
     public function test_copies_the_product_mark_only_for_a_single_planned_delivery(): void
     {
         $single = Order_product::create([

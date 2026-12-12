@@ -4,28 +4,21 @@ Estado curto para um chat novo. Confira o git antes de confiar neste arquivo (`g
 
 ## Onde paramos
 
-- **Git:** `master` / `dev` alinhados com o GitHub. Confira com `git log -1 --oneline`.
-- **Produção (`aptcontrol.log.br`):** código e reparo das datas publicados; cron `schedule:run` ativo; menu Backup sem texto técnico de cron.
-- **Versão no painel:** `v1.0.11`.
+- **Git:** v1.0.12 (marca azul P) nesta subida. Confira o hash com `git log -1 --oneline`. Testes: 74 passaram. Teste local da marca P conferido.
+- **Produção:** `v1.0.11` até o próximo `./deploy.sh` no servidor.
+- **Versão no painel (código):** `v1.0.12`.
 
-## O que já está no código / produção
+## O que já está no código
 
-- Soft delete de produto; sábado/domingo sem entrega.
-- Auto-cadastro público desligado; `confirmed_user` fora do fillable.
-- Backup: menu em Configurações, cópia manual, automática às 02:00 (sem duplicar o automático do mesmo dia), retenção 30 dias.
-- Reparo das datas de entrega que tinham virado 1970 (restore do backup `20261128_050857` + parser seguro).
-- Dompdf ≥ 3.1.6; kit de contexto em `docs/padroes/`.
-- Deploy: se `git pull` falhar por `composer.lock` local no servidor, `git checkout -- composer.lock` e `./deploy.sh` de novo (`docs/DEPLOY.md`).
-- Backup aceita caminho absoluto do SQLite também no Windows (testes locais); em produção Linux o fluxo permanece o mesmo.
+- Marca exclusiva em Entregas por produto: A (amarelo), L (verde) e P (azul, liberado para o próximo dia), com filtro e soma.
+- Soft delete, sábado/domingo sem entrega, backup, cadastro público desligado.
 
 ## Próximo passo sugerido
 
-1. Usuário testa em produção: Backup (fazer agora / baixar), listagem de entregas (datas corretas), login.
-2. Se ok, seguir desenvolvimento normal a partir daqui.
-3. Publicar no servidor com `./deploy.sh` se quiser o ajuste de caminho do backup e os docs de deploy.
+1. No servidor: `./deploy.sh`.
+2. Em produção, marcar P, filtrar a faixa azul e conferir a soma.
 
 ## Pendências
 
-- Validação manual do usuário em produção.
-- Decisão pendente: prioridade de layout no celular (`docs/DOMINIO.md`).
-- Demais advisories Composer (fora Dompdf) em janela de manutenção.
+- Deploy da v1.0.12 no servidor.
+- Validação manual em produção (marca P, Backup, datas, login).

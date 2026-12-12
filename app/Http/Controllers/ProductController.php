@@ -230,7 +230,10 @@ class ProductController extends Controller
         // Soft-deleted some da lista e não abre por URL direta.
         Product::query()->findOrFail($id);
 
-        $checks = (array) $request->input('por_favorito', []); // 1 = A, 2 = L
+        $checks = array_values(array_intersect(
+            array_map('intval', (array) $request->input('por_favorito', [])),
+            [1, 2, 3]
+        )); // 1 = A, 2 = L, 3 = P
         $entregar = (int) $request->input('entregar', 0);
 
         $baseQuery = Order_product::select([
@@ -337,16 +340,15 @@ class ProductController extends Controller
             })->all();
         });
 
-        $sum_by_check = [0 => 0, 1 => 0, 2 => 0];
+        $sum_by_check = [0 => 0, 1 => 0, 2 => 0, 3 => 0];
         foreach ($data as $item) {
             $mark = $this->deliveryCheckmark($item);
             $sum_by_check[$mark] = ($sum_by_check[$mark] ?? 0) + (int) $item->display_saldo;
         }
 
-        $selectedMarks = array_map('intval', $checks);
-        if ($selectedMarks !== []) {
-            $data = $data->filter(function ($item) use ($selectedMarks) {
-                return in_array($this->deliveryCheckmark($item), $selectedMarks, true);
+        if ($checks !== []) {
+            $data = $data->filter(function ($item) use ($checks) {
+                return in_array($this->deliveryCheckmark($item), $checks, true);
             });
         }
 
@@ -400,6 +402,11 @@ class ProductController extends Controller
         $value = (int) $request->input('value');
 
         if (!in_array($action, ['checkmark', 'favorite_delivery'], true)) {
+            return response()->json(['ok' => false, 'message' => 'Marcação inválida.'], 422);
+        }
+
+        $allowed = $action === 'checkmark' ? [0, 1, 2, 3] : [0, 1];
+        if (!in_array($value, $allowed, true)) {
             return response()->json(['ok' => false, 'message' => 'Marcação inválida.'], 422);
         }
 

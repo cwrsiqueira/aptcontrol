@@ -41,11 +41,12 @@ Legenda: **[fato]** confirmado pelo dono · **[a confirmar]** encontrado no cód
 7. **[fato]** Data prevista pode ser antes da previsão mínima (desde que dia útil).
 8. **[fato]** Baixa consome fatias a partir da primeira; parcial fica na data planejada; “Já baixada” / parcial no editor.
 9. **[fato]** Data antiga com saldo pendente = atraso visível, não baixa automática.
+10. **[fato]** Em Entregas por produto, cada linha tem uma marca exclusiva: A (aguardando antecipação), L (liberado para entrega) ou P (liberado para o próximo dia, azul). O filtro por legendas usa essas marcas.
 
 ### Carga e compras
 
-10. **[fato]** Motorista é por carga; capacidade do caminhão divide cargas automaticamente.
-11. **[fato]** Compras: orçamento → aprovação → finalização; anexo privado PDF/JPG/PNG até 10 MB.
+11. **[fato]** Motorista é por carga; capacidade do caminhão divide cargas automaticamente.
+12. **[fato]** Compras: orçamento → aprovação → finalização; anexo privado PDF/JPG/PNG até 10 MB.
 
 ## Invariantes
 

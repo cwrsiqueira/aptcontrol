@@ -11,9 +11,10 @@ class HomeController extends Controller
     private function systemInfo()
     {
         return [
-            'version'    => 'v1.0.11',
+            'version'    => 'v1.0.12',
             'updated_at' => Carbon::now()->format('d/m/Y'),
             'updates'    => [
+                'Em Entregas por produto, a marca azul “P” indica que a entrega está liberada para o próximo dia. Dá para marcar e filtrar por essa legenda.',
                 'Em Configurações, o administrador pode guardar uma cópia do sistema, baixar essa cópia e voltar o sistema para uma cópia anterior. Uma cópia fica programada para todo dia.',
                 'O cadastro aberto pela internet foi desligado. Novos usuários só entram pelo controle interno de permissões.',
                 'Dá para excluir um produto mesmo quando ele já entrou em pedidos: ele some da lista, mas o histórico dos pedidos continua intacto.',

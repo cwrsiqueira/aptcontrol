@@ -33,6 +33,8 @@ O que já foi entregue é a quantidade pedida menos o saldo. A conta começa na 
 
 A montagem fica em Produtos > Ver entregas (`/products/cc_products/{id}`). O badge mostra quantos paletes já estão em carga. O botão de adicionar fica desabilitado quando todos já entraram. Remover tira os `LoadItem` daquele item do pedido.
 
+Cada entrega (ou o item, se o pedido antigo não tem plano) tem uma marca exclusiva em `checkmark`: `1` Aguardando antecipação (amarelo, A), `2` Liberado para entrega (verde, L) e `3` Liberado para o próximo dia (azul, P). Clicar de novo na mesma marca desmarca. O filtro por legendas usa esses valores e soma o saldo marcado.
+
 ## Endereço
 
 Entrega no cliente (CIF) mostra endereço, bairro e zona no romaneio e no PDF da carga. Retirada (FOB) não leva endereço de entrega. Campo vazio aparece como "não cadastrado". O romaneio é `orders/{order}/print`, título "Romaneio de Transporte".

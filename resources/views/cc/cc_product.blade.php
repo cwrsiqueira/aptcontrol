@@ -71,6 +71,14 @@
                                     <span
                                         class="ml-2 badge badge-light">{{ number_format($quant_por_favorito[2] ?? 0, 0, '', '.') }}</span>
                                 </label>
+                                <label class="btn btn-sm btn-primary w-100 text-left">
+                                    <input class="mr-2" type="checkbox" name="por_favorito[]" value="3"
+                                        @if (!empty($_GET['por_favorito']) && in_array(3, $_GET['por_favorito'])) checked @endif onclick="this.form.submit()">
+                                    <span class="" title="Liberado para o próximo dia">P - Liberado para o
+                                        próximo dia</span>
+                                    <span
+                                        class="ml-2 badge badge-light">{{ number_format($quant_por_favorito[3] ?? 0, 0, '', '.') }}</span>
+                                </label>
                             </div>
                         </div>
                     </div>
@@ -235,14 +243,16 @@
                                     </td>
                                     {{-- CLIENTE --}}
                                     <td title="{{ $item->order->client->name }}"
-                                        class="@if ($deliveryCheckmark == 1) btn btn-sm btn-warning p-0 px-1 @elseif($deliveryCheckmark == 2) btn btn-sm btn-success p-0 px-1 @endif mouse-help name-field">
+                                        class="@if ($deliveryCheckmark == 1) btn btn-sm btn-warning p-0 px-1 @elseif($deliveryCheckmark == 2) btn btn-sm btn-success p-0 px-1 @elseif($deliveryCheckmark == 3) btn btn-sm btn-primary p-0 px-1 @endif mouse-help name-field">
                                         <div>
                                             <button
-                                                class="btn btn-sm @if ($deliveryCheckmark == 1) btn-warning @elseif($deliveryCheckmark == 2) btn-success @endif mr-2 btn-legenda">
+                                                class="btn btn-sm @if ($deliveryCheckmark == 1) btn-warning @elseif($deliveryCheckmark == 2) btn-success @elseif($deliveryCheckmark == 3) btn-primary @endif mr-2 btn-legenda">
                                                 @if ($deliveryCheckmark == 1)
                                                     {{ 'A' }}
                                                 @elseif($deliveryCheckmark == 2)
                                                     {{ 'L' }}
+                                                @elseif($deliveryCheckmark == 3)
+                                                    {{ 'P' }}
                                                 @endif
                                             </button>
                                             {{ Str::limit($item->order->client->name, 30, '...') }}
@@ -323,6 +333,13 @@
                                                 data-url="{{ $markRoute('checkmark', 2) }}"
                                                 title="Marcar liberado para entrega"><i
                                                     class="icon fas fa-thumbs-up"></i></button>
+
+                                            <button
+                                                class="btn btn-sm btn{{ $deliveryCheckmark == 3 ? '' : '-outline' }}-primary btn-fav"
+                                                data-id="{{ $item->id }}"
+                                                data-url="{{ $markRoute('checkmark', 3) }}"
+                                                title="Marcar liberado para o próximo dia"><i
+                                                    class="icon fas fa-arrow-right"></i></button>
 
                                             <button
                                                 class="btn btn-sm btn{{ $deliveryFavorite == 1 ? '' : '-outline' }}-danger btn-fav"
