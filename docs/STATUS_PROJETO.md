@@ -2,9 +2,11 @@
 
 Estado curto para um chat novo. Confira o git antes de confiar neste arquivo (`git status -sb` e `git log -1 --oneline`).
 
+Atualizado em 12/12/2026.
+
 ## Onde paramos
 
-- **Git:** v1.0.12 (marca azul P) nesta subida. Confira o hash com `git log -1 --oneline`. Testes: 74 passaram. Teste local da marca P conferido.
+- **Git:** `97971d0` em `master` = `origin/master`. Marca azul P no código. Testes: 74 passaram. Teste local da marca P conferido.
 - **Produção:** `v1.0.11` até o próximo `./deploy.sh` no servidor.
 - **Versão no painel (código):** `v1.0.12`.
 

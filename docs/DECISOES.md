@@ -2,6 +2,13 @@
 
 Registro curto do porquê de escolhas importantes.
 
+## Marca azul P nas entregas (2026-12-12)
+
+- **Decisão:** terceira marca exclusiva `checkmark = 3`, letra **P**, fundo azul, “Liberado para o próximo dia”, no mesmo fluxo de A e L. Sem migration. Deploy daqui não: só `./deploy.sh` no servidor.
+- **Por quê:** pedido da cliente, no desenho já usado nas legendas. Reusar a coluna evita tabela nova. A, L e P não ficam juntos na mesma entrega.
+- **Alternativa descartada:** campo separado ou migration só para a marca nova.
+- **Consequência:** filtro `por_favorito[]=3`; `marcar_produto` aceita só `0`, `1`, `2` e `3`.
+
 ## Recuperação das datas 1970 (2026-11-28)
 
 - **Decisão:** restaurar datas dos planos a partir do backup `database.sqlite.backup.20261128_050857`, não recalcular só a partir da 1ª fatia; corrigir `dateOnly` para não concatenar hora em datetime.
