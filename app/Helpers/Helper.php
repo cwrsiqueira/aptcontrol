@@ -86,6 +86,45 @@ class Helper
         return self::nextBusinessDay($next);
     }
 
+    /** Próxima entrega: soma dias corridos e, se cair no fim de semana, vai para a segunda. */
+    public static function nextDeliveryDateByInterval(string $previousDate, int $intervalDays): string
+    {
+        $days = max(1, $intervalDays);
+        $next = date('Y-m-d', strtotime($previousDate . ' 12:00:00 +' . $days . ' days'));
+
+        return self::nextBusinessDay($next);
+    }
+
+    /**
+     * Próxima entrega no dia da semana pedido (1 = segunda … 5 = sexta).
+     * A data anterior permanece; a seguinte é o próximo dia útil desse weekday.
+     */
+    public static function nextDeliveryDateByWeekday(string $previousDate, int $weekday): string
+    {
+        $wanted = min(5, max(1, $weekday));
+        $current = date('Y-m-d', strtotime($previousDate . ' 12:00:00 +1 days'));
+
+        while ((int) date('N', strtotime($current . ' 12:00:00')) !== $wanted) {
+            $current = date('Y-m-d', strtotime($current . ' 12:00:00 +1 days'));
+        }
+
+        return self::nextBusinessDay($current);
+    }
+
+    /** Próxima data do plano no cadastro, conforme intervalo ou dia da semana. */
+    public static function nextPlannedDeliveryDate(
+        string $previousDate,
+        string $rhythm,
+        int $intervalDays = 1,
+        int $weekday = 1
+    ): string {
+        if ($rhythm === 'weekday') {
+            return self::nextDeliveryDateByWeekday($previousDate, $weekday);
+        }
+
+        return self::nextDeliveryDateByInterval($previousDate, $intervalDays);
+    }
+
     public static function day_delivery_recalc($id_product)
     {
         $product = Product::find($id_product);

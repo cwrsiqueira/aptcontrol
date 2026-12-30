@@ -38,15 +38,16 @@ Legenda: **[fato]** confirmado pelo dono · **[a confirmar]** encontrado no cód
 ### Entregas
 
 6. **[fato]** Não há entrega no sábado nem no domingo; o sistema empurra para o próximo dia útil. Válido até segunda ordem.
-7. **[fato]** Data prevista pode ser antes da previsão mínima (desde que dia útil).
-8. **[fato]** Baixa consome fatias a partir da primeira; parcial fica na data planejada; “Já baixada” / parcial no editor.
-9. **[fato]** Data antiga com saldo pendente = atraso visível, não baixa automática.
-10. **[fato]** Em Entregas por produto, cada linha tem uma marca exclusiva: A (aguardando antecipação), L (liberado para entrega) ou P (liberado para o próximo dia, azul). O filtro por legendas usa essas marcas.
+7. **[fato]** No cadastro do produto do pedido, as datas seguintes saem da primeira pelo ritmo escolhido: intervalo em dias corridos ou dia fixo da semana (segunda a sexta). Se a conta cair no sábado ou no domingo, vai para a segunda. A primeira data permanece. Qualquer data pode ser alterada; as seguintes recalculam com o mesmo ritmo. O ritmo não fica gravado. A edição do item não usa esse ritmo.
+8. **[fato]** Data prevista pode ser antes da previsão mínima (desde que dia útil).
+9. **[fato]** Baixa consome fatias a partir da primeira; parcial fica na data planejada; “Já baixada” / parcial no editor.
+10. **[fato]** Data antiga com saldo pendente = atraso visível, não baixa automática.
+11. **[fato]** Em Entregas por produto, cada linha tem uma marca exclusiva: A (aguardando antecipação), L (liberado para entrega) ou P (liberado para o próximo dia, azul). O filtro por legendas usa essas marcas.
 
 ### Carga e compras
 
-11. **[fato]** Motorista é por carga; capacidade do caminhão divide cargas automaticamente.
-12. **[fato]** Compras: orçamento → aprovação → finalização; anexo privado PDF/JPG/PNG até 10 MB.
+12. **[fato]** Motorista é por carga; capacidade do caminhão divide cargas automaticamente.
+13. **[fato]** Compras: orçamento → aprovação → finalização; anexo privado PDF/JPG/PNG até 10 MB.
 
 ## Invariantes
 

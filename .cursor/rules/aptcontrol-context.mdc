@@ -94,7 +94,7 @@ Contexto completo, regras de negócio, segurança e deploy: [AGENTS.md](../../AG
 
 ## Versão atual
 
-**v1.0.12** — painel em `HomeController::systemInfo()` (texto para o usuário final, sem jargão)
+**v1.0.13** — painel em `HomeController::systemInfo()` (texto para o usuário final, sem jargão)
 
 - v1.0.6–1.0.7: ver histórico Git; changelog do painel, compras, lista de produtos
 - v1.0.8: baixa das entregas na ordem, data prevista flexível, relatório por fatia, botão Topo
@@ -102,3 +102,4 @@ Contexto completo, regras de negócio, segurança e deploy: [AGENTS.md](../../AG
 - v1.0.10: soft delete de produto com histórico; sábado e domingo bloqueados nas entregas
 - v1.0.11: cadastro público desligado; confirmed_user fora do fillable; Dompdf 3.1.6+
 - v1.0.12: marca azul P — liberado para o próximo dia, com filtro na tela de entregas
+- v1.0.13: no cadastro do produto do pedido, datas seguintes pelo intervalo de dias ou pelo dia da semana

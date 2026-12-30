@@ -17,6 +17,7 @@ URL, query, formulário, JSON, arquivo, cookie e cabeçalho são entrada. O cont
 - Pegue só os campos previstos, com `$request->only()`, e passe no `Validator`.
 - O autor da ação é `Auth::user()`. Não use um id de usuário enviado pelo formulário para decidir quem fez a ação ou quem é administrador.
 - Quantidade, saldo, cancelamento, capacidade do caminhão e etapa da compra são conferidos no servidor, mesmo quando a tela já bloqueia o clique.
+- No cadastro do produto do pedido, o ritmo das entregas (intervalo ou dia da semana), o número de dias e o dia da semana são conferidos no servidor. Sábado e domingo continuam recusados nas datas.
 - Id de produto, pedido, carga, orçamento ou arquivo na URL não prova que o usuário pode ver aquele registro. A permissão da ação continua obrigatória.
 
 ## OWASP Top 10 neste sistema

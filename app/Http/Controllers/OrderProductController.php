@@ -105,9 +105,15 @@ class OrderProductController extends Controller
             "delivery_date",
             "order",
             "delivery_plan",
+            "delivery_rhythm",
+            "delivery_interval",
+            "delivery_weekday",
         ]);
 
         $data['favorite_delivery'] = isset($data['favorite_delivery']) ? 1 : 0;
+        $data['delivery_rhythm'] = $data['delivery_rhythm'] ?? 'interval';
+        $data['delivery_interval'] = $data['delivery_interval'] ?? 1;
+        $data['delivery_weekday'] = $data['delivery_weekday'] ?? 1;
 
         Validator::make(
             $data,
@@ -116,12 +122,18 @@ class OrderProductController extends Controller
                 "quant" => ['required'],
                 "quantity_per_delivery" => ['required', 'integer', 'min:1'],
                 "delivery_date" => ['required'],
+                "delivery_rhythm" => ['required', 'in:interval,weekday'],
+                "delivery_interval" => ['required_if:delivery_rhythm,interval', 'integer', 'min:1', 'max:365'],
+                "delivery_weekday" => ['required_if:delivery_rhythm,weekday', 'integer', 'in:1,2,3,4,5'],
             ],
             [],
             [
                 'product_name' => 'Produto',
                 'quantity_per_delivery' => 'Quantidade por entrega',
                 'delivery_date' => 'Data de entrega',
+                'delivery_rhythm' => 'Ritmo das entregas',
+                'delivery_interval' => 'Intervalo de dias',
+                'delivery_weekday' => 'Dia da semana',
             ]
         )->validate();
 
@@ -154,6 +166,15 @@ class OrderProductController extends Controller
             }
             $lots = $this->deliveryLots($quantity, $perDelivery);
         }
+
+        $submittedPlan = $this->fillCreatePlanDates(
+            $submittedPlan,
+            $lots,
+            $minimumDeliveryDate,
+            $data['delivery_rhythm'],
+            (int) $data['delivery_interval'],
+            (int) $data['delivery_weekday']
+        );
 
         $deliveryPlanInput = $this->planFromLots(
             $lots,
@@ -726,6 +747,37 @@ class OrderProductController extends Controller
     private function businessDayAfter(string $date): string
     {
         return Helper::businessDayAfter($date);
+    }
+
+    // Completa datas vazias do cadastro com o ritmo escolhido. Datas já enviadas ficam.
+    private function fillCreatePlanDates(
+        array $submitted,
+        array $lots,
+        string $minimumDate,
+        string $rhythm,
+        int $intervalDays,
+        int $weekday
+    ): array {
+        $submitted = array_values($submitted);
+        $filled = [];
+        $previousDate = null;
+
+        foreach ($lots as $index => $lot) {
+            $source = $submitted[$index] ?? [];
+            $date = trim((string) ($source['date'] ?? ''));
+
+            if ($date === '') {
+                $date = $previousDate === null
+                    ? $this->nextBusinessDay($minimumDate)
+                    : Helper::nextPlannedDeliveryDate($previousDate, $rhythm, $intervalDays, $weekday);
+            }
+
+            $source['date'] = $date;
+            $filled[] = $source;
+            $previousDate = $date;
+        }
+
+        return $filled;
     }
 
     private function submittedQuantities(array $submitted): array

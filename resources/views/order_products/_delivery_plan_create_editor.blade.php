@@ -1,6 +1,9 @@
 {{-- Calcula as entregas pela quantidade de cada lote. --}}
 @php
     $initialDeliveryPlan = old('delivery_plan', []);
+    $deliveryRhythm = old('delivery_rhythm', 'interval');
+    $deliveryInterval = old('delivery_interval', 1);
+    $deliveryWeekday = old('delivery_weekday', 1);
 @endphp
 
 <div class="card bg-light border mt-2 mb-3" data-delivery-plan-editor
@@ -16,6 +19,40 @@
             <div class="form-group mb-0 mt-2 mt-sm-0 delivery-count-field">
                 <label for="delivery_count_summary" class="mb-1">Entregas</label>
                 <input type="text" id="delivery_count_summary" class="form-control form-control-sm" readonly value="">
+            </div>
+        </div>
+
+        <div class="row align-items-end mb-3">
+            <div class="col-lg-4 col-md-6">
+                <div class="form-group mb-md-0">
+                    <label for="delivery_rhythm">Ritmo das entregas</label>
+                    <select id="delivery_rhythm" name="delivery_rhythm" class="form-control @error('delivery_rhythm') is-invalid @enderror">
+                        <option value="interval" @selected($deliveryRhythm === 'interval')>Intervalo de dias</option>
+                        <option value="weekday" @selected($deliveryRhythm === 'weekday')>Dia da semana</option>
+                    </select>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6 {{ $deliveryRhythm === 'weekday' ? 'd-none' : '' }}" id="delivery_interval_wrap">
+                <div class="form-group mb-md-0">
+                    <label for="delivery_interval">A cada quantos dias</label>
+                    <input type="number" id="delivery_interval" name="delivery_interval" min="1" max="365" step="1"
+                        class="form-control @error('delivery_interval') is-invalid @enderror"
+                        value="{{ $deliveryInterval }}">
+                    <small class="form-text text-muted">Conta dias corridos. Se cair no sábado ou no domingo, vai para a segunda.</small>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6 {{ $deliveryRhythm === 'weekday' ? '' : 'd-none' }}" id="delivery_weekday_wrap">
+                <div class="form-group mb-md-0">
+                    <label for="delivery_weekday">Entregar toda</label>
+                    <select id="delivery_weekday" name="delivery_weekday" class="form-control @error('delivery_weekday') is-invalid @enderror">
+                        <option value="1" @selected((int) $deliveryWeekday === 1)>Segunda-feira</option>
+                        <option value="2" @selected((int) $deliveryWeekday === 2)>Terça-feira</option>
+                        <option value="3" @selected((int) $deliveryWeekday === 3)>Quarta-feira</option>
+                        <option value="4" @selected((int) $deliveryWeekday === 4)>Quinta-feira</option>
+                        <option value="5" @selected((int) $deliveryWeekday === 5)>Sexta-feira</option>
+                    </select>
+                    <small class="form-text text-muted">A primeira data permanece. As seguintes seguem este dia.</small>
+                </div>
             </div>
         </div>
 
@@ -58,6 +95,11 @@
             const isCif = editor.dataset.isCif === '1';
             const scheduleUrl = editor.dataset.scheduleUrl;
             const maxDeliveries = 100;
+            const rhythmField = document.querySelector('#delivery_rhythm');
+            const intervalField = document.querySelector('#delivery_interval');
+            const weekdayField = document.querySelector('#delivery_weekday');
+            const intervalWrap = document.querySelector('#delivery_interval_wrap');
+            const weekdayWrap = document.querySelector('#delivery_weekday_wrap');
 
             function parseQuantity(value) {
                 return Number(String(value || '').replace(/\D/g, '')) || 0;
@@ -88,6 +130,66 @@
 
             function businessDayAfter(date) {
                 return nextBusinessDay(addDays(date, 1));
+            }
+
+            function weekdayIso(date) {
+                const parts = String(date || '').split('-').map(Number);
+                if (parts.length !== 3 || parts.some(Number.isNaN)) return 0;
+                const day = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2])).getUTCDay();
+                return day === 0 ? 7 : day;
+            }
+
+            function currentRhythm() {
+                return rhythmField && rhythmField.value === 'weekday' ? 'weekday' : 'interval';
+            }
+
+            function currentInterval() {
+                const value = Number(intervalField && intervalField.value);
+                return value >= 1 ? Math.min(365, Math.floor(value)) : 1;
+            }
+
+            function currentWeekday() {
+                const value = Number(weekdayField && weekdayField.value);
+                return value >= 1 && value <= 5 ? value : 1;
+            }
+
+            function nextDateAfter(previousDate) {
+                if (currentRhythm() === 'weekday') {
+                    let current = addDays(previousDate, 1);
+                    const wanted = currentWeekday();
+                    while (weekdayIso(current) !== wanted) {
+                        current = addDays(current, 1);
+                    }
+                    return nextBusinessDay(current);
+                }
+
+                return nextBusinessDay(addDays(previousDate, currentInterval()));
+            }
+
+            function syncRhythmFields() {
+                const weekdayMode = currentRhythm() === 'weekday';
+                intervalWrap.classList.toggle('d-none', weekdayMode);
+                weekdayWrap.classList.toggle('d-none', !weekdayMode);
+            }
+
+            function applyRhythmToFollowingDates() {
+                const fields = Array.from(rowsContainer.querySelectorAll('.delivery-plan-date'));
+                if (!fields.length) return;
+
+                if (!fields[0].value || isNonDeliveryDay(fields[0].value)) {
+                    fields[0].value = nextBusinessDay(deliveryDate.value);
+                    fields[0].dataset.manualDate = '';
+                    fields[0].dataset.acceptedDate = fields[0].value;
+                }
+
+                for (let index = 1; index < fields.length; index++) {
+                    fields[index].value = nextDateAfter(fields[index - 1].value);
+                    fields[index].dataset.acceptedDate = fields[index].value;
+                    fields[index].dataset.manualDate = '';
+                }
+
+                syncDateControls();
+                refreshSchedule();
             }
 
             function formatDate(date) {
@@ -185,7 +287,7 @@
             function resolveDate(index, savedDate, previousDate) {
                 const fallbackDate = index === 0
                     ? nextBusinessDay(deliveryDate.value)
-                    : businessDayAfter(previousDate);
+                    : nextDateAfter(previousDate);
                 const saved = /^\d{4}-\d{2}-\d{2}$/.test(savedDate || '') ? savedDate : '';
                 if (saved && !isNonDeliveryDay(saved)) return saved;
                 return fallbackDate;
@@ -332,7 +434,7 @@
 
                 const fallbackDate = changedIndex === 0
                     ? nextBusinessDay(deliveryDate.value)
-                    : businessDayAfter(fields[changedIndex - 1].value);
+                    : nextDateAfter(fields[changedIndex - 1].value);
                 const chosen = fields[changedIndex].value;
 
                 if (event.manual && isNonDeliveryDay(chosen)) {
@@ -348,7 +450,7 @@
                 fields[changedIndex].dataset.acceptedDate = fields[changedIndex].value;
 
                 for (let index = changedIndex + 1; index < fields.length; index++) {
-                    fields[index].value = businessDayAfter(fields[index - 1].value);
+                    fields[index].value = nextDateAfter(fields[index - 1].value);
                     fields[index].dataset.acceptedDate = fields[index].value;
                     fields[index].dataset.manualDate = '';
                 }
@@ -447,11 +549,11 @@
                 const used = new Set();
                 let previous = '';
                 plan.forEach((item, index) => {
-                    const fallback = index === 0 ? nextBusinessDay(date) : businessDayAfter(previous);
+                    const fallback = index === 0 ? nextBusinessDay(date) : nextDateAfter(previous);
                     if (!item.manual || !item.date || isNonDeliveryDay(item.date) || used.has(item.date)) {
                         item.date = fallback;
                     }
-                    while (used.has(item.date) || isNonDeliveryDay(item.date)) item.date = businessDayAfter(item.date);
+                    while (used.has(item.date) || isNonDeliveryDay(item.date)) item.date = nextDateAfter(item.date);
                     used.add(item.date);
                     previous = item.date;
                 });
@@ -465,7 +567,22 @@
                 rebuild(currentPlan());
             });
 
+            if (rhythmField) {
+                rhythmField.addEventListener('change', function() {
+                    syncRhythmFields();
+                    applyRhythmToFollowingDates();
+                });
+            }
+            if (intervalField) {
+                intervalField.addEventListener('change', applyRhythmToFollowingDates);
+                intervalField.addEventListener('input', applyRhythmToFollowingDates);
+            }
+            if (weekdayField) {
+                weekdayField.addEventListener('change', applyRhythmToFollowingDates);
+            }
+
             window.deliveryPlanEditor = { rebuild, setMinimumDate };
+            syncRhythmFields();
             rebuild(initialPlan.map(item => ({ ...item, manual: Boolean(item?.date) })));
         })();
     </script>

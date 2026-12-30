@@ -19,7 +19,7 @@ O banco local é o arquivo `database/database.sqlite`. Ele não entra no Git.
 - Relatório de entregas pendentes e fatias abertas: `app/Reports/PendingDeliveryRows.php` (`planStatuses`, `openPlans`, `describe`, `expand`).
 - Telas em `resources/views`.
 - Rotas em `routes/web.php`. Quase todas exigem login (`auth`).
-- Ajuda comum em `App\Helpers\Helper`: `get_permissions`, `day_delivery_calc`, `day_delivery_recalc`, `isNonDeliveryDay`, `nextBusinessDay`, `saveLog`, `cargaTotalPaletes`.
+- Ajuda comum em `App\Helpers\Helper`: `get_permissions`, `day_delivery_calc`, `day_delivery_recalc`, `isNonDeliveryDay`, `nextBusinessDay`, `nextDeliveryDateByInterval`, `nextDeliveryDateByWeekday`, `saveLog`, `cargaTotalPaletes`.
 - Produto usa soft delete (`deleted_at`); pedidos/estoque resolvem o nome com `withTrashed`.
 - Skills: `.cursor/skills/pode-subir` (“Pode subir”), `encerrar-sessao`, `se-atualize-contexto`, `revisar-seguranca`, `auditar-contexto`.
 - Padrões do kit: `docs/padroes/` (versão em `docs/padroes/VERSAO.txt`).

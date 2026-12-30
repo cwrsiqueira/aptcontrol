@@ -278,8 +278,158 @@ class OrderProductDeliveryPlanningTest extends TestCase
             ->assertSee('Quantidade por entrega')
             ->assertSee('A última fica com a sobra')
             ->assertSee('Capacidade do palete')
+            ->assertSee('Ritmo das entregas')
+            ->assertSee('Intervalo de dias')
+            ->assertSee('Dia da semana')
             ->assertSee('Detalhes do pedido')
             ->assertSee(route('order_products.index', ['order' => $this->order->id]), false);
+    }
+
+    public function test_interval_of_five_days_skips_the_weekend(): void
+    {
+        $this->actingAs($this->user)->post(route('order_products.store'), [
+            'order' => $this->order->id,
+            'product_name' => $this->product->name,
+            'quant' => '15',
+            'quantity_per_delivery' => 5,
+            'delivery_date' => '2026-10-12',
+            'delivery_rhythm' => 'interval',
+            'delivery_interval' => 5,
+        ])->assertRedirect();
+
+        $dates = Order_product::first()->deliveryPlans()->orderBy('sequence')->pluck('delivery_date')
+            ->map(fn ($date) => $date->toDateString())
+            ->all();
+
+        $this->assertSame(['2026-10-12', '2026-10-19', '2026-10-26'], $dates);
+    }
+
+    public function test_weekday_rhythm_keeps_the_first_date_and_follows_monday(): void
+    {
+        $this->actingAs($this->user)->post(route('order_products.store'), [
+            'order' => $this->order->id,
+            'product_name' => $this->product->name,
+            'quant' => '15',
+            'quantity_per_delivery' => 5,
+            'delivery_date' => '2026-10-14',
+            'delivery_rhythm' => 'weekday',
+            'delivery_weekday' => 1,
+        ])->assertRedirect();
+
+        $dates = Order_product::first()->deliveryPlans()->orderBy('sequence')->pluck('delivery_date')
+            ->map(fn ($date) => $date->toDateString())
+            ->all();
+
+        $this->assertSame(['2026-10-14', '2026-10-19', '2026-10-26'], $dates);
+    }
+
+    public function test_manual_dates_are_kept_when_the_rhythm_is_sent(): void
+    {
+        $this->actingAs($this->user)->post(route('order_products.store'), [
+            'order' => $this->order->id,
+            'product_name' => $this->product->name,
+            'quant' => '10',
+            'quantity_per_delivery' => 5,
+            'delivery_date' => '2026-10-12',
+            'delivery_rhythm' => 'interval',
+            'delivery_interval' => 5,
+            'delivery_plan' => [
+                ['quantity' => 5, 'date' => '2026-10-12'],
+                ['quantity' => 5, 'date' => '2026-10-14'],
+            ],
+        ])->assertRedirect();
+
+        $dates = Order_product::first()->deliveryPlans()->orderBy('sequence')->pluck('delivery_date')
+            ->map(fn ($date) => $date->toDateString())
+            ->all();
+
+        $this->assertSame(['2026-10-12', '2026-10-14'], $dates);
+    }
+
+    public function test_rejects_an_invalid_delivery_rhythm(): void
+    {
+        $response = $this->actingAs($this->user)->post(route('order_products.store'), [
+            'order' => $this->order->id,
+            'product_name' => $this->product->name,
+            'quant' => '10',
+            'quantity_per_delivery' => 5,
+            'delivery_date' => '2026-10-12',
+            'delivery_rhythm' => 'daily',
+            'delivery_interval' => 1,
+        ]);
+
+        $response->assertSessionHasErrors('delivery_rhythm');
+        $this->assertDatabaseCount('order_products', 0);
+    }
+
+    public function test_rejects_interval_outside_the_allowed_range(): void
+    {
+        $response = $this->actingAs($this->user)->post(route('order_products.store'), [
+            'order' => $this->order->id,
+            'product_name' => $this->product->name,
+            'quant' => '10',
+            'quantity_per_delivery' => 5,
+            'delivery_date' => '2026-10-12',
+            'delivery_rhythm' => 'interval',
+            'delivery_interval' => 0,
+        ]);
+
+        $response->assertSessionHasErrors('delivery_interval');
+        $this->assertDatabaseCount('order_products', 0);
+    }
+
+    public function test_rejects_weekend_weekday_in_the_rhythm(): void
+    {
+        $response = $this->actingAs($this->user)->post(route('order_products.store'), [
+            'order' => $this->order->id,
+            'product_name' => $this->product->name,
+            'quant' => '10',
+            'quantity_per_delivery' => 5,
+            'delivery_date' => '2026-10-12',
+            'delivery_rhythm' => 'weekday',
+            'delivery_weekday' => 6,
+        ]);
+
+        $response->assertSessionHasErrors('delivery_weekday');
+        $this->assertDatabaseCount('order_products', 0);
+    }
+
+    public function test_user_without_create_permission_cannot_store_order_product(): void
+    {
+        $user = $this->makeUser([
+            'name' => 'Sem cadastro de item',
+            'email' => 'sem-item@example.com',
+            'confirmed_user' => 2,
+        ]);
+
+        $response = $this->actingAs($user)->post(route('order_products.store'), [
+            'order' => $this->order->id,
+            'product_name' => $this->product->name,
+            'quant' => '10',
+            'quantity_per_delivery' => 5,
+            'delivery_date' => '2026-10-12',
+            'delivery_rhythm' => 'interval',
+            'delivery_interval' => 5,
+        ]);
+
+        $this->assertTrue(
+            $response->status() === 403 || $response->isRedirect(),
+            'Esperado 403 ou redirect, recebeu ' . $response->status()
+        );
+        $this->assertDatabaseCount('order_products', 0);
+    }
+
+    public function test_guest_cannot_store_order_product(): void
+    {
+        $this->post(route('order_products.store'), [
+            'order' => $this->order->id,
+            'product_name' => $this->product->name,
+            'quant' => '10',
+            'quantity_per_delivery' => 5,
+            'delivery_date' => '2026-10-12',
+        ])->assertRedirect(route('login'));
+
+        $this->assertDatabaseCount('order_products', 0);
     }
 
     public function test_requires_a_quantity_per_delivery(): void
