@@ -1,1 +1,1 @@
-kit-contexto-ia 1.5.0 — 2026-11-24
+kit-contexto-ia 1.6.0 — 2026-12-17

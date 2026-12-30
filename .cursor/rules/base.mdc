@@ -9,6 +9,7 @@ Resumo do que nunca muda:
 
 - O servidor decide: toda entrada é validada no backend; identidade, papel, dono e preço vêm da sessão e do banco.
 - Nenhum segredo no cliente, no Git, nos docs, nos logs ou em comandos.
+- Nunca afrouxe segurança para fazer funcionar (tirar login, checagem de permissão ou validação): corrija a regra ou pare e avise.
 - Simples primeiro, sem dependência nova sem aprovação.
 - Discorde quando houver opção melhor; confirme antes de agir se a resposta for ambígua; em conversa longa, sugira "Encerre a sessão" e um chat novo.
 - Pedido grande: divida em etapas e peça "sim" antes de cada uma. Relatório final de até 5 linhas.

@@ -5,7 +5,7 @@ O objetivo é um só: **mudança depois não quebra o que já funcionava**, e ni
 ## Regras gerais
 
 1. **Toda regra de negócio tem teste.** Função pura em `lib/`/`app/Domain`/`src/lib` com teste unitário ao lado.
-2. **Todo bug corrigido ganha um teste que falhava antes.** Primeiro o teste vermelho, depois a correção.
+2. **Todo bug corrigido ganha um teste que falhava antes e um que tenta contornar a correção.** Primeiro o teste vermelho, depois a correção, depois a variação do ataque (outro método, outra rota, outra codificação).
 3. **Toda rota/ação sensível tem teste de abuso**, não só o caminho feliz (catálogo abaixo).
 4. **Teste não depende de segredo nem de serviço real.** Pagamento, e-mail, WhatsApp e IA ficam atrás de interface com implementação falsa (`FakePaymentProvider`).
 5. **Dado de teste é sintético** (Faker `pt_BR`). Nunca dado real de cliente.
@@ -38,6 +38,7 @@ O objetivo é um só: **mudança depois não quebra o que já funcionava**, e ni
 - **Testes de RLS**: com dois usuários reais no Supabase local (ou pgTAP), provar que A não lê, não altera e não apaga o que é de B, e que anônimo não lê nada privado.
 - Teste estático que falha se o código do cliente mencionar `service_role`, `sb_secret_` ou importar o client admin.
 - Edge Functions: teste do handler com request simulado (sem JWT ⇒ 401, corpo inválido ⇒ 400).
+- Chamar a API do Supabase direto com a chave publicável (sem o app, por `curl` ou script): anônimo e usuário A não leem nem gravam o que é de B.
 
 ### Site institucional / landing / estático
 
@@ -92,6 +93,7 @@ Escolha os que se aplicam à mudança. Cada um vira um teste nomeado.
 | Logs | OTP, senha e token não aparecem no log |
 | Exposição pública | recurso não publicado ⇒ 404 em todas as rotas que o expõem |
 | Resposta | o JSON não contém hash, token nem campo interno |
+| Correção contornável | a variação do ataque corrigido (outro método HTTP, maiúsculas, codificação, outra rota, chamada direta à API) também é barrada |
 
 ## Projeto antigo sem testes
 

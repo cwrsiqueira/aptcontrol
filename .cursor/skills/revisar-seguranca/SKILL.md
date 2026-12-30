@@ -1,6 +1,6 @@
 ---
 name: revisar-seguranca
-description: Revisa o diff atual, um módulo ou o projeto inteiro contra o baseline de segurança (OWASP Top 10:2025, API Top 10, LLM/Agentic Top 10, LGPD) e lista achados por gravidade com a correção sugerida. Use quando o usuário disser "Revise a segurança", "audite a segurança" ou antes de um lançamento.
+description: Revisa o diff atual, um módulo ou o projeto inteiro contra o baseline de segurança (OWASP Top 10:2025, API Top 10, LLM/Agentic Top 10, LGPD) e lista achados por gravidade com a correção sugerida. Use quando o usuário disser "Revise a segurança", "audite a segurança", "Revise a segurança antes de publicar" ou antes de um lançamento.
 ---
 
 # Revisar segurança
@@ -12,6 +12,7 @@ Leitura e relatório. Corrige só se o usuário pedir, um achado por vez, com te
 - Sem indicação: o diff atual (`git diff` + arquivos novos).
 - "do módulo X": a pasta do módulo e as rotas que apontam para ele.
 - "do projeto": tudo, começando pelo inventário.
+- "antes de publicar" / "antes do lançamento": o projeto inteiro no **modo lançamento** (seção 4).
 
 ## 1. Inventário (projeto inteiro)
 
@@ -55,3 +56,13 @@ Tabela por gravidade:
 - **Baixa:** melhorias.
 
 Rotule cada achado: **fato confirmado** (viu no código) ou **hipótese a validar** (depende de config que não está no repositório). Termine com as 3 primeiras correções recomendadas. Registre os achados que não forem corrigidos agora em **Lacunas conhecidas** do `docs/SEGURANCA.md` (sem repetir os que já estão lá) e marque como "corrigida em <data>" as que deixaram de existir. A matriz "Como cumprimos o baseline" só muda se o usuário pedir.
+
+## 4. Modo lançamento
+
+Só quando o usuário pedir ("Revise a segurança antes de publicar"). Avise antes que é mais demorado e consome mais créditos.
+
+1. Faça as seções 1 a 3 no projeto inteiro e mostre o relatório.
+2. Pergunte se pode corrigir. Com **sim**, corrija **um achado por vez**, do mais grave para o menos grave. Para cada um: teste que falhava antes, correção, teste de contorno (07-TESTES, "Correção contornável").
+3. Rode de novo todos os testes depois de cada correção. Nunca afrouxe outra regra para fazer um teste passar.
+4. **Pare quando:** não houver achado crítico nem alto aberto e todos os testes passarem, **ou** depois de 3 rodadas. Não continue por conta própria.
+5. Entregue em até 5 linhas: o que foi corrigido, o que ficou aberto (registrado em **Lacunas conhecidas**) e se está liberado para publicar. Nada de nota: a lista de lacunas abertas por gravidade é o resultado.

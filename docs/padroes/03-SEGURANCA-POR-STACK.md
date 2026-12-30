@@ -38,6 +38,8 @@ Como aplicar o [baseline](02-SEGURANCA.md) nas stacks que usamos. Leia só a se�
 
 - **A chave publicável (`sb_publishable_` / `anon`) é pública.** Quem protege o dado é a **RLS**. Toda tabela no schema exposto tem RLS ligada e policies explícitas por operação (`SELECT`, `INSERT`, `UPDATE`, `DELETE`) e por papel.
 - Policy padrão de multi-tenant: `USING (empresa_id = public.empresa_atual())` e `WITH CHECK` igual. Nunca policy `USING (true)` em tabela com dado de usuário.
+- **"Qualquer logado" não é dono.** `USING (auth.role() = 'authenticated')` ou `TO authenticated USING (true)` deixa todo usuário com conta ler os dados de todos. A policy compara o dono: `auth.uid() = user_id` (ou a empresa).
+- Tabela com RLS ligada e **sem nenhuma policy** bloqueia tudo. Se a tela quebrou por isso, o conserto é escrever a policy certa, nunca desligar a RLS.
 - `UPDATE` precisa de policy de `SELECT` também; teste com dois usuários de verdade.
 - Coluna sensível (papel, plano, status de pagamento) não é atualizável pelo cliente: policy ou trigger impede, ou a escrita vai só por Edge Function.
 - **Chave secreta / `service_role` ignora RLS.** Só em Edge Function e servidor. Import dinâmico dentro do handler para não vazar para o bundle. Nunca em `VITE_*`.
@@ -45,6 +47,8 @@ Como aplicar o [baseline](02-SEGURANCA.md) nas stacks que usamos. Leia só a se�
 - Storage: bucket privado por padrão + policies por pasta (`auth.uid()` no caminho); URL assinada para leitura.
 - Edge Function: validar JWT do usuário (`auth.getUser()`), validar corpo com Zod, CORS com origem explícita, segredo em `supabase secrets`.
 - Webhook em Edge Function: validar assinatura antes de qualquer coisa; idempotência por tabela `processed_*` com `unique`.
+- **Auth:** URLs de redirecionamento só com os domínios do projeto (sem curinga), confirmação de e-mail ligada em produção, nenhum botão ou rota de "entrar sem senha" criado para testar.
+- Depois do build, procure chave no código gerado (`dist/`): nada de `sb_secret_`, `service_role`, `sk_live_` ou outro segredo.
 - Rodar o **Security Advisor** do Supabase antes de cada publicação.
 - Chaves legadas `anon`/`service_role` estão sendo descontinuadas até o fim de 2026: migre para publishable/secret e desligue as antigas.
 - **Fronteira com o Lovable:** o Lovable é dono da infraestrutura (migrations, rotas geradas, arquivos marcados como gerados). A IA externa não cria migration nem rota nova: descreve em `docs/schema-pendente.md` e para. Sem force push, sem squash, sem trocar gerenciador de pacotes.

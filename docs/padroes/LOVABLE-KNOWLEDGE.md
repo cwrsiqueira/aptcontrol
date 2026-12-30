@@ -19,6 +19,7 @@ REGRAS DE SEGURANÇA (não negociáveis)
 - Webhook: valida assinatura antes de tudo e deduplica pelo ID do evento.
 - Upload: bucket privado, policy por usuário, tipos permitidos, tamanho máximo.
 - Nada de dangerouslySetInnerHTML. Links só https.
+- Nunca afrouxe segurança para fazer funcionar. Erro de permissão se resolve corrigindo a policy, nunca desligando RLS, usando USING (true), tirando login ou validação. Se a regra quebra algo, pare e me avise.
 - Rode o Security Advisor antes de publicar.
 
 SIMPLICIDADE E UI

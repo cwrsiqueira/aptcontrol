@@ -47,6 +47,8 @@ Nada que vem de fora é confiável: corpo, query, URL, rota, header, cookie não
 
 Se a única forma de resolver algo é no frontend, **pare e avise**. Validação no cliente é só conforto de UX.
 
+**Nunca afrouxe segurança para fazer funcionar.** Quando uma regra bloqueia algo legítimo (erro de permissão, 403, policy negando), o conserto é corrigir a regra para o caso certo. Desligar RLS, trocar a policy por `USING (true)`, tirar o login da rota ou remover a validação transforma um erro visível numa falha invisível. Se não houver conserto seguro, pare e avise.
+
 ## 1. Antes de cada feature: quatro perguntas
 
 1. **Quem** pode fazer isso? (anônimo, logado, dono, papel, tenant)

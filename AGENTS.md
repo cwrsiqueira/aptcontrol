@@ -59,9 +59,10 @@ Antes de commit/push: `php artisan test` (skill `.cursor/skills/pode-subir`).
 1. **O servidor decide.** Entrada validada no backend. Identidade e permissão vêm da sessão (`Auth` + `Helper::get_permissions()` / `is_admin`), nunca do payload.
 2. **Quase toda rota exige login** (`auth`). Exceções só as de autenticação Laravel. Autorização por slug em cada ação sensível.
 3. **Nenhum segredo no cliente, no Git, nos docs, nos logs ou em comandos.**
-4. **Simples primeiro.** Sem dependência nova sem justificar e pedir aprovação.
-5. **Regra de negócio e rota sensível com teste** quando a mudança as toca. Não alterar teste só para passar.
-6. Produção no dia a dia: preferir mudança pequena, testada, com caminho de volta claro.
+4. **Nunca afrouxe segurança para fazer funcionar.** Erro de permissão se resolve corrigindo a regra, nunca tirando login, checagem de permissão ou validação. Se a regra quebra algo, pare e avise.
+5. **Simples primeiro.** Sem dependência nova sem justificar e pedir aprovação.
+6. **Regra de negócio e rota sensível com teste** quando a mudança as toca. Não alterar teste só para passar.
+7. Produção no dia a dia: preferir mudança pequena, testada, com caminho de volta claro.
 
 ## Como conversar
 
